@@ -1,0 +1,49 @@
+---
+import ustawienia from '../content/ustawienia.json';
+import { href, telHref } from '../lib/util';
+interface Props { active?: string; home?: boolean }
+const { active = '', home = false } = Astro.props;
+const nav = [
+  { id: 'z-czym-pomagam', label: 'Z czym pomagam' },
+  { id: 'pierwsza-wizyta', label: 'Pierwsza wizyta' },
+  { id: 'o-mnie', label: 'O mnie' },
+  { id: 'wiedza', label: 'Centrum wiedzy' },
+  { id: 'kontakt', label: 'Kontakt' },
+];
+const link = (id: string) => (home ? `#${id}` : href(`#${id}`));
+const phoneShort = ustawienia.telefon.replace(/^\+48\s*/, '');
+---
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href={home ? '#top' : href('')} aria-label="gadaM, strona główna">
+      <span class="brand__word">gada<span>M</span></span>
+      <span class="brand__role">{ustawienia.tytul}</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Menu">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={link(n.id)} aria-current={active === n.id ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <a class="site-nav__phone" href={telHref(ustawienia.telefon)}>{phoneShort}</a>
+      <a class="btn btn--solid site-nav__cta" href={link('kontakt')}>Umów wizytę</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otwórz menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h9" /></svg>
+    </button>
+  </div>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const nav = document.getElementById('site-nav');
+  if (btn && nav) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Zamknij menu' : 'Otwórz menu');
+      document.body.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  }
+</script>

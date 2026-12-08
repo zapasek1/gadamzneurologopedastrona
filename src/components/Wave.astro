@@ -1,0 +1,17 @@
+---
+// Dwie cienkie linie (slate i róż), które się przecinają: motyw fali z logo.
+const W = 1200, H = 60;
+function line(freq: number, phase: number, amp: number) {
+  const pts: string[] = [];
+  for (let x = 0; x <= W; x += 4) {
+    const env = 0.6 + 0.4 * Math.sin((x / W) * Math.PI * 2 - 0.4);
+    const y = H / 2 - Math.sin(x * freq + phase) * amp * H * env;
+    pts.push(`${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+---
+<svg class="wave" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+  <path class="wave__slate" d={line(0.0062, 0.4, 0.36)} />
+  <path class="wave__rose" d={line(0.0081, 2.1, 0.3)} />
+</svg>

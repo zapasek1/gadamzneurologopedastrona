@@ -1,0 +1,19 @@
+---
+import ustawienia from '../content/ustawienia.json';
+import { href, telHref } from '../lib/util';
+interface Props { title: string; text?: string }
+const { title, text } = Astro.props;
+const phoneShort = ustawienia.telefon.replace(/^\+48\s*/, '');
+---
+<section class="cta-band">
+  <div class="wrap cta-band__inner">
+    <div>
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+    </div>
+    <div class="actions">
+      <a class="btn btn--solid" href={telHref(ustawienia.telefon)}>Zadzwoń: {phoneShort}</a>
+      <a class="btn" href={href('#kontakt')}>Napisz wiadomość</a>
+    </div>
+  </div>
+</section>

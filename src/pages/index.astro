@@ -1,306 +1,240 @@
 ---
 import Base from '../layouts/Base.astro';
+import Wave from '../components/Wave.astro';
 import ustawienia from '../content/ustawienia.json';
+import g from '../content/strona-glowna.json';
 import oMnie from '../content/o-mnie.json';
-import oferta from '../content/oferta.json';
-import aktualnosci from '../content/aktualnosci.json';
 import kontakt from '../content/kontakt.json';
 import formularz from '../content/formularz.json';
 import wiedza from '../content/wiedza.json';
 import { techConfig } from '../site.config';
 import { asset, href, md, telHref } from '../lib/util';
 
-const tabs = [
-  { id: 'o-mnie', label: 'O mnie' },
-  { id: 'wiedza', label: 'Centrum wiedzy' },
-  { id: 'oferta', label: 'Oferta' },
-  { id: 'aktualnosci', label: 'Aktualności' },
-  { id: 'pytanie', label: 'Zadaj pytanie' },
-  { id: 'kontakt', label: 'Kontakt' },
-];
-
-// Fale radiowe w nagłówku: trzy gładkie częstotliwości, które się przecinają (stałe, generowane przy budowie).
-const WAVE_W = 1200;
-const WAVE_H = 100;
-function radioWave(freq: number, phase: number, amp: number, step = 3): string {
-  const mid = WAVE_H / 2;
-  const pts: string[] = [];
-  for (let x = 0; x <= WAVE_W; x += step) {
-    // Delikatnie zmienna amplituda, żeby linie raz się rozchodziły, raz schodziły do środka.
-    const env = 0.55 + 0.45 * Math.sin((x / WAVE_W) * Math.PI * 2.2 - 0.6);
-    const y = mid - Math.sin(x * freq + phase) * amp * WAVE_H * env;
-    pts.push(`${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`);
-  }
-  return pts.join(' ');
-}
-const waves = [
-  { cls: 'wave__line wave__line--beige', d: radioWave(0.0105, 0.6, 0.44) },
-  { cls: 'wave__line wave__line--slate', d: radioWave(0.021, 0.0, 0.36) },
-  { cls: 'wave__line wave__line--rose', d: radioWave(0.0315, 1.2, 0.26) },
-];
-
+const phoneShort = ustawienia.telefon.replace(/^\+48\s*/, '');
 const mapQuery = encodeURIComponent(kontakt.adres);
-const mapEmbed = `https://maps.google.com/maps?q=${mapQuery}&z=16&output=embed`;
-const mapLink = kontakt.link_mapy_google || `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
 const directions = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
+const link = (l: string) => (/^(https?:|#|\/)/.test(l) ? l : href(l));
+// Markdown w jednej linii (bez <p>), np. link w dopisku.
+const inline = (t: string) => md(t).replace(/^<p>|<\/p>\s*$/g, '');
 
-const fbSrc = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
-  ustawienia.facebook_url,
-)}&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`;
-
-const igPosts = (aktualnosci.instagram_posty ?? []).filter(Boolean) as string[];
-const year = new Date().getFullYear();
+const w = g.wizyta;
+const ceny = [
+  w.cena_diagnozy && { k: 'Diagnoza', v: w.cena_diagnozy },
+  w.cena_terapii && { k: 'Terapia', v: w.cena_terapii },
+].filter(Boolean) as { k: string; v: string }[];
+const faq = [
+  ...g.faq.lista,
+  ...(ceny.length ? [{ pytanie: 'Ile kosztuje wizyta?', odpowiedz: ceny.map((c) => `${c.k}: ${c.v}`).join('. ') + '.' }] : []),
+];
+const opinie = (g.opinie.lista ?? []) as { tekst: string; autor: string }[];
+const artykuly = wiedza.artykuly.filter((a) => a.na_glownej);
+const heroPhoto = g.hero.zdjecie;
 ---
-<Base>
-  <header class="masthead">
-    <div class="wrap masthead__inner">
-      <div class="masthead__text">
-        <p class="masthead__role">{ustawienia.tytul}</p>
-        <h1 class="masthead__name">
-          {ustawienia.imie_nazwisko.split(' ').map((w, i) => (
-            <>{i > 0 && ' '}<span class="nowrap">{w}</span></>
-          ))}
-        </h1>
-        {ustawienia.podtytul && <p class="masthead__sub">{ustawienia.podtytul}</p>}
-        <div class="masthead__lede" set:html={md(ustawienia.haslo)} />
-        {ustawienia.fakty?.length > 0 && (
-          <ul class="facts">
-            {ustawienia.fakty.map((f: any) => {
-              const tekst = typeof f === 'string' ? f : f.tekst;
-              const strona = typeof f === 'string' ? '' : f.strona;
-              return strona
-                ? <li class="facts__link"><a href={href(`terapie/${strona}/`)}>{tekst}<span aria-hidden="true"> →</span></a></li>
-                : <li>{tekst}</li>;
-            })}
-          </ul>
-        )}
-        <div class="masthead__actions">
-          <a class="btn btn--solid" href="#pytanie" data-tab-link="pytanie">Zadaj pytanie</a>
+<Base home>
+  <main id="tresc">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero__inner">
+        <div class="hero__text">
+          <p class="eyebrow">{g.hero.etykieta}</p>
+          <h1>{g.hero.naglowek}</h1>
+          <p class="hero__lede">{g.hero.tekst}</p>
+          <div class="actions">
+            <a class="btn btn--solid" href={telHref(ustawienia.telefon)}>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+              Zadzwoń: {phoneShort}
+            </a>
+            <a class="btn" href="#kontakt">Napisz wiadomość</a>
+          </div>
+          <p class="hero__note">{g.hero.notka}</p>
         </div>
+        <figure class:list={['hero__media', !heroPhoto && 'hero__media--logo']}>
+          {heroPhoto ? (
+            <>
+              <img src={asset(heroPhoto)} alt={ustawienia.imie_nazwisko} width="560" height="700" loading="eager" />
+              {g.hero.podpis_zdjecia && <figcaption>{g.hero.podpis_zdjecia}</figcaption>}
+            </>
+          ) : (
+            <img src={asset(ustawienia.logo)} alt="Logo gabinetu gadaM" width="340" height="340" loading="eager" />
+          )}
+        </figure>
       </div>
-      {ustawienia.logo && (
-        <img
-          class="masthead__logo"
-          src={asset(ustawienia.logo)}
-          alt="Logo gabinetu Gadam"
-          width="300"
-          height="300"
-          loading="eager"
-          decoding="async"
-        />
-      )}
-    </div>
-    <svg class="wave" viewBox={`0 0 ${WAVE_W} ${WAVE_H}`} preserveAspectRatio="none" aria-hidden="true">
-      <line class="wave__axis" x1="0" y1={WAVE_H / 2} x2={WAVE_W} y2={WAVE_H / 2} />
-      {waves.map((w) => <path class={w.cls} d={w.d} />)}
-    </svg>
-    {ustawienia.filary?.length > 0 && (
-      <div class="pillars">
-        <ul class="pillars__list">
-          {ustawienia.filary.map((f, i) => (
-            <li class="pillar">
-              <span class="pillar__icon" aria-hidden="true">
-                {i === 0 && (
-                  <svg viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.6-1.5A3 3 0 0 0 4 8a3 3 0 0 0 0 5 3.5 3.5 0 0 0 4 5 3 3 0 0 0 4 1V5Z" /><path d="M12 5a3 3 0 0 1 5.6-1.5A3 3 0 0 1 20 8a3 3 0 0 1 0 5 3.5 3.5 0 0 1-4 5 3 3 0 0 1-4 1" /><path d="M8 9.5h1.5M15 9.5h1M8.5 14H10M14 14h1.5" /></svg>
-                )}
-                {i === 1 && (
-                  <svg viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="2.8" /><circle cx="16" cy="7.5" r="2.8" /><path d="M3 19c0-3 2.3-5.5 5-5.5s5 2.5 5 5.5M11 19c0-3 2.3-5.5 5-5.5s5 2.5 5 5.5" /></svg>
-                )}
-                {i >= 2 && (
-                  <svg viewBox="0 0 24 24"><path d="M12 11.5 9.2 8.8a2 2 0 0 1 2.8-2.9 2 2 0 0 1 2.8 2.9Z" /><path d="M3 14.5 7 13c1.3-.5 2.6-.3 3.6.5l1.4 1h3.5a1.5 1.5 0 0 1 0 3H11" /><path d="m15.5 17.5 3.8-1.6a1.6 1.6 0 0 1 1.7 2.6L17 21H8l-5-1.5" /></svg>
-                )}
-              </span>
-              <p class="pillar__title">{f.tytul}</p>
-              <p class="pillar__text">{f.opis}</p>
+      <Wave />
+    </section>
+
+    <!-- FAKTY -->
+    <section class="facts-band" aria-label="W skrócie">
+      <ul class="wrap facts-band__list">
+        {g.fakty.map((f) => (
+          <li><p class="facts-band__title">{f.tytul}</p><p>{f.opis}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Z CZYM POMAGAM -->
+    <section class="section" id="z-czym-pomagam">
+      <div class="wrap">
+        <p class="eyebrow">{g.pomagam.etykieta}</p>
+        <h2>{g.pomagam.naglowek}</h2>
+        <p class="section__lede">{g.pomagam.wstep}</p>
+        <ul class="cards cards--3">
+          {g.pomagam.karty.map((k) => (
+            <li class="card card--help">
+              <p class="card__quote">„{k.cytat}”</p>
+              <p class="card__kicker">{k.kategoria}</p>
+              <p class="card__text">{k.opis}</p>
+              {k.link && <a class="card__link" href={link(k.link)}>{k.link_tekst} <span aria-hidden="true">→</span></a>}
             </li>
           ))}
         </ul>
+        {g.pomagam.dopisek && <p class="section__after" set:html={inline(g.pomagam.dopisek)} />}
       </div>
-    )}
-  </header>
+    </section>
 
-  <nav class="tabs" aria-label="Sekcje strony">
-    <div class="wrap">
-      <div class="tabs__list" role="tablist">
-        {tabs.map((t, i) => (
-          <a
-            class="tabs__tab"
-            id={`tab-${t.id}`}
-            href={`#${t.id}`}
-            role="tab"
-            aria-controls={t.id}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            tabindex={i === 0 ? 0 : -1}
-          >
-            {t.label}
-          </a>
-        ))}
+    <!-- KIEDY NIE CZEKAĆ -->
+    <section class="section section--dark" id="sygnaly">
+      <div class="wrap">
+        <p class="eyebrow">{g.sygnaly.etykieta}</p>
+        <h2>{g.sygnaly.naglowek}</h2>
+        <p class="section__lede">{g.sygnaly.wstep}</p>
+        <div class="signals" data-signals>
+          <p class="signals__pick">Wybierz wiek dziecka:</p>
+          <div class="signals__pills" role="tablist" aria-label="Wiek dziecka">
+            {g.sygnaly.grupy.map((s, i) => (
+              <button type="button" role="tab" aria-selected={i === 1 ? 'true' : 'false'} aria-controls={`syg-${i}`} id={`syg-tab-${i}`}>{s.krotko}</button>
+            ))}
+          </div>
+          <div class="signals__grid">
+            {g.sygnaly.grupy.map((s, i) => (
+              <div class:list={['signals__group', i === 1 && 'is-active']} id={`syg-${i}`} role="tabpanel" aria-labelledby={`syg-tab-${i}`}>
+                <h3>{s.wiek}</h3>
+                <ul>{s.punkty.map((p) => <li>{p}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="signals__foot">
+          <p>{g.sygnaly.podsumowanie}</p>
+          {g.sygnaly.link && <a href={link(g.sygnaly.link)}>{g.sygnaly.link_tekst} <span aria-hidden="true">→</span></a>}
+        </div>
       </div>
-    </div>
-  </nav>
+    </section>
 
-  <main id="tresc" class="wrap">
+    <!-- PIERWSZA WIZYTA -->
+    <section class="section" id="pierwsza-wizyta">
+      <div class="wrap visit">
+        <div>
+          <p class="eyebrow">{w.etykieta}</p>
+          <h2>{w.naglowek}</h2>
+          <ol class="steps">
+            {w.kroki.map((k, i) => (
+              <li><span class="steps__no" aria-hidden="true">{i + 1}</span><h3>{k.tytul}</h3><p>{k.opis}</p></li>
+            ))}
+          </ol>
+        </div>
+        <aside class="practical">
+          <h3>Praktycznie</h3>
+          <dl>
+            <div><dt>Gdzie</dt><dd>{w.gdzie}</dd></div>
+            {ceny.map((c) => <div><dt>{c.k}</dt><dd>{c.v}</dd></div>)}
+            <div><dt>Terminy</dt><dd>{w.terminy}</dd></div>
+          </dl>
+          <a class="btn btn--solid btn--block" href={telHref(ustawienia.telefon)}>Zadzwoń: {phoneShort}</a>
+        </aside>
+      </div>
+    </section>
+
     <!-- O MNIE -->
-    <section class="panel" id="o-mnie" role="tabpanel" aria-labelledby="tab-o-mnie" tabindex="-1">
-      <div class="about">
+    <section class="section section--light" id="o-mnie">
+      <div class="wrap about">
         <figure class="about__photo">
-          <img src={asset(oMnie.zdjecie)} alt={`${ustawienia.imie_nazwisko}, zdjęcie`} width="480" height="600" loading="eager" />
+          <img src={asset(oMnie.zdjecie)} alt={`${ustawienia.imie_nazwisko}, zdjęcie`} width="480" height="600" loading="lazy" />
         </figure>
         <div class="about__text">
+          <p class="eyebrow">{oMnie.etykieta}</p>
           <h2>{oMnie.naglowek}</h2>
           <div class="prose" set:html={md(oMnie.tresc)} />
-          {oMnie.kwalifikacje?.length > 0 && (
-            <>
-              <h3>Wykształcenie i kwalifikacje</h3>
-              <ul class="quals">
-                {oMnie.kwalifikacje.map((q: string) => <li>{q}</li>)}
-              </ul>
-            </>
-          )}
-          {oMnie.metody?.length > 0 && (
-            <>
-              <h3>Metody diagnozy i terapii</h3>
-              <ul class="quals">
-                {oMnie.metody.map((m: string) => <li>{m}</li>)}
-              </ul>
-            </>
-          )}
+          {oMnie.cytat && <blockquote class="about__quote"><p>{oMnie.cytat}</p></blockquote>}
+          {oMnie.zakonczenie && <div class="prose" set:html={md(oMnie.zakonczenie)} />}
+          <div class="accordion">
+            {oMnie.kwalifikacje?.length > 0 && (
+              <details>
+                <summary>Wykształcenie i kwalifikacje</summary>
+                <ul>{oMnie.kwalifikacje.map((q: string) => <li>{q}</li>)}</ul>
+              </details>
+            )}
+            {oMnie.metody?.length > 0 && (
+              <details>
+                <summary>Metody diagnozy i terapii</summary>
+                <ul>{oMnie.metody.map((m: string) => <li>{m}</li>)}</ul>
+              </details>
+            )}
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- CENTRUM WIEDZY -->
-    <section class="panel" id="wiedza" role="tabpanel" aria-labelledby="tab-wiedza" tabindex="-1">
-      <h2>Centrum wiedzy</h2>
-      {wiedza.wstep && <div class="prose intro" set:html={md(wiedza.wstep)} />}
-
-      {wiedza.artykuly?.length > 0 && (
-        <div class="kb">
-          <h3 class="kb__title">Pytania rodziców</h3>
-          {wiedza.artykuly.map((a) => (
-            <details class="kb__item">
-              <summary>{a.tytul}</summary>
-              <div class="prose kb__body" set:html={md(a.tresc)} />
-            </details>
-          ))}
-        </div>
-      )}
-
-      {wiedza.metody?.length > 0 && (
-        <div class="kb">
-          <h3 class="kb__title">Metody terapii</h3>
-          {wiedza.metody_wstep && <div class="kb__lede" set:html={md(wiedza.metody_wstep)} />}
-          {wiedza.metody.map((m) => (
-            <details class="kb__item">
-              <summary>{m.nazwa}</summary>
-              <div class="prose kb__body" set:html={md(m.tresc)} />
-            </details>
-          ))}
-        </div>
-      )}
-
-      {wiedza.linki?.length > 0 && (
-        <div class="kb">
-          <h3 class="kb__title">Przydatne strony</h3>
-          <ul class="kb__links">
-            {wiedza.linki.map((l) => (
-              <li><a href={l.url} target="_blank" rel="noopener">{l.nazwa}</a></li>
+    <!-- OPINIE (tylko gdy są prawdziwe opinie) -->
+    {opinie.length > 0 && (
+      <section class="section" id="opinie">
+        <div class="wrap">
+          <p class="eyebrow">{g.opinie.etykieta}</p>
+          <h2>{g.opinie.naglowek}</h2>
+          <ul class="cards cards--3">
+            {opinie.map((o) => (
+              <li class="card card--review"><p class="card__text">„{o.tekst}”</p><p class="card__kicker">{o.autor}</p></li>
             ))}
           </ul>
+          {g.opinie.link_wszystkie && <p class="section__after"><a href={g.opinie.link_wszystkie} target="_blank" rel="noopener">Wszystkie opinie w Google <span aria-hidden="true">→</span></a></p>}
         </div>
-      )}
-    </section>
+      </section>
+    )}
 
-    <!-- OFERTA -->
-    <section class="panel" id="oferta" role="tabpanel" aria-labelledby="tab-oferta" tabindex="-1">
-      <h2>Jak mogę pomóc</h2>
-      <div class="prose intro" set:html={md(oferta.wstep)} />
-      <dl class="services">
-        {oferta.uslugi.map((u) => (
-          <div class="services__row">
-            <dt>{u.nazwa}</dt>
-            <dd class="services__desc">{u.opis}{(u as any).strona && <> <a class="services__more" href={href(`terapie/${(u as any).strona}/`)}>Więcej o terapii</a></>}</dd>
-            {u.cena && <dd class="services__price">{u.cena}</dd>}
-          </div>
-        ))}
-      </dl>
-      {oferta.pierwsza_wizyta?.length > 0 && (
-        <>
-          <h3>Pierwsza wizyta</h3>
-          <ol class="steps">
-            {oferta.pierwsza_wizyta.map((s: string) => <li>{s}</li>)}
-          </ol>
-        </>
-      )}
-      {oferta.uwagi && <div class="prose note" set:html={md(oferta.uwagi)} />}
-    </section>
+    <!-- CENTRUM WIEDZY -->
+    <section class="section" id="wiedza">
+      <div class="wrap">
+        <p class="eyebrow">{g.wiedza.etykieta}</p>
+        <h2>{g.wiedza.naglowek}</h2>
+        <ul class="cards cards--3">
+          {artykuly.map((a) => (
+            <li class="card card--article">
+              <p class="card__kicker">{a.kategoria}</p>
+              <h3 class="card__title"><a class="card__cover" href={href(`wiedza/${a.slug}/`)}>{a.tytul}</a></h3>
+              <p class="card__text">{a.opis}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="section__after"><a href={href('wiedza/')}>Wszystkie artykuły i przydatne strony <span aria-hidden="true">→</span></a></p>
 
-    <!-- AKTUALNOŚCI -->
-    <section class="panel" id="aktualnosci" role="tabpanel" aria-labelledby="tab-aktualnosci" tabindex="-1">
-      <h2>Aktualności</h2>
-      <div class="prose intro" set:html={md(aktualnosci.wstep)} />
-      <div class="social">
-        {aktualnosci.pokaz_facebook && ustawienia.facebook_url && (
-          <div class="social__col">
-            <h3>Facebook</h3>
-            <div class="embed" data-embed="facebook" data-src={fbSrc}>
-              <div class="embed__gate">
-                <p>Posty z Facebooka są ukryte, bo nie wyrażono zgody na pliki cookies.</p>
-                <button type="button" class="btn btn--solid" data-embed-load>Pokaż posty z Facebooka</button>
-              </div>
+        {faq.length > 0 && (
+          <div class="faq">
+            <h3 class="faq__title">{g.faq.naglowek}</h3>
+            <div class="accordion">
+              {faq.map((f) => (
+                <details>
+                  <summary>{f.pytanie}</summary>
+                  <div class="prose" set:html={md(f.odpowiedz)} />
+                </details>
+              ))}
             </div>
-            <p class="social__more">
-              <a href={ustawienia.facebook_url} target="_blank" rel="noopener">Zobacz wszystkie posty na Facebooku</a>
-            </p>
-          </div>
-        )}
-        {ustawienia.instagram_url && (
-          <div class="social__col">
-            <h3>Instagram</h3>
-            {aktualnosci.behold_feed_id ? (
-              <div class="embed" data-embed="behold" data-feed={aktualnosci.behold_feed_id}>
-                <div class="embed__gate">
-                  <p>Zdjęcia z Instagrama są ukryte, bo nie wyrażono zgody na pliki cookies.</p>
-                  <button type="button" class="btn btn--solid" data-embed-load>Pokaż Instagram</button>
-                  <a href={ustawienia.instagram_url} target="_blank" rel="noopener">Otwórz profil na Instagramie</a>
-                </div>
-              </div>
-            ) : igPosts.length > 0 ? (
-              <div class="embed" data-embed="instagram" data-posts={JSON.stringify(igPosts)}>
-                <div class="embed__gate">
-                  <p>Posty z Instagrama są ukryte, bo nie wyrażono zgody na pliki cookies.</p>
-                  <button type="button" class="btn btn--solid" data-embed-load>Pokaż posty z Instagrama</button>
-                  <a href={ustawienia.instagram_url} target="_blank" rel="noopener">Otwórz profil na Instagramie</a>
-                </div>
-              </div>
-            ) : (
-              <div class="embed">
-                <div class="embed__gate">
-                  <p>Zdjęcia, ćwiczenia i porady publikuję na Instagramie.</p>
-                  <a class="btn btn--solid" href={ustawienia.instagram_url} target="_blank" rel="noopener">Obserwuj na Instagramie</a>
-                </div>
-              </div>
-            )}
-            {(aktualnosci.behold_feed_id || igPosts.length > 0) && (
-              <p class="social__more">
-                <a href={ustawienia.instagram_url} target="_blank" rel="noopener">Zobacz więcej na Instagramie</a>
-              </p>
-            )}
           </div>
         )}
       </div>
     </section>
 
-    <!-- ZADAJ PYTANIE -->
-    <section class="panel" id="pytanie" role="tabpanel" aria-labelledby="tab-pytanie" tabindex="-1">
-      <div class="ask">
-        <div class="ask__intro">
-          <h2>Zadaj pytanie</h2>
-          <div class="prose" set:html={md(formularz.wstep)} />
-          <p class="ask__warn">{formularz.ostrzezenie}</p>
-          <p class="ask__alt">
-            Wolisz porozmawiać? <a href={telHref(ustawienia.telefon)}>{ustawienia.telefon}</a>
-          </p>
+    <!-- KONTAKT -->
+    <section class="section section--dark" id="kontakt">
+      <div class="wrap contact">
+        <div class="contact__info">
+          <p class="eyebrow">{g.kontakt.etykieta}</p>
+          <h2>{g.kontakt.naglowek}</h2>
+          <p class="section__lede">{g.kontakt.wstep}</p>
+          <dl class="contact__list">
+            <div><dt>Telefon</dt><dd><a href={telHref(ustawienia.telefon)}>{ustawienia.telefon}</a></dd></div>
+            <div><dt>E-mail</dt><dd><a href={`mailto:${ustawienia.email}`}>{ustawienia.email}</a></dd></div>
+            <div><dt>Gabinet</dt><dd>{kontakt.adres}<br /><a href={directions} target="_blank" rel="noopener">Wyznacz trasę <span aria-hidden="true">→</span></a></dd></div>
+            <div><dt>Wizyty</dt><dd>{g.kontakt.wizyty}</dd></div>
+          </dl>
         </div>
         <form
           class="form"
@@ -311,126 +245,73 @@ const year = new Date().getFullYear();
           data-subject={`Pytanie ze strony (${ustawienia.imie_nazwisko})`}
           data-thanks={formularz.podziekowanie}
         >
-          <div class="form__row">
-            <label for="f-name">Imię i nazwisko</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required />
-          </div>
           <div class="form__pair">
+            <div class="form__row">
+              <label for="f-name">Imię i nazwisko</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required />
+            </div>
             <div class="form__row">
               <label for="f-email">E-mail</label>
               <input id="f-email" name="email" type="email" autocomplete="email" required />
             </div>
+          </div>
+          <div class="form__pair">
             <div class="form__row">
               <label for="f-phone">Telefon <span class="opt">(opcjonalnie)</span></label>
               <input id="f-phone" name="phone" type="tel" autocomplete="tel" />
             </div>
-          </div>
-          <div class="form__row">
-            <label for="f-topic">Czego dotyczy pytanie?</label>
-            <select id="f-topic" name="topic">
-              <option>Terapia dziecka</option>
-              <option>Terapia osoby dorosłej</option>
-              <option>Terminy i ceny</option>
-              <option>Inne</option>
-            </select>
+            <div class="form__row">
+              <label for="f-topic">Czego dotyczy pytanie?</label>
+              <select id="f-topic" name="topic">
+                <option>Terapia dziecka</option>
+                <option>Terapia osoby dorosłej</option>
+                <option>Terminy i ceny</option>
+                <option>Inne</option>
+              </select>
+            </div>
           </div>
           <div class="form__row">
             <label for="f-msg">Wiadomość</label>
-            <textarea id="f-msg" name="message" rows="6" required></textarea>
+            <textarea id="f-msg" name="message" rows="5" placeholder={formularz.podpowiedz} required></textarea>
           </div>
           <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <label class="form__consent">
             <input type="checkbox" name="consent" required />
-            <span>{formularz.zgoda} <a href={href('polityka-prywatnosci/')}>Polityka prywatności</a>.</span>
+            <span>{formularz.zgoda} <a href={href('polityka-prywatnosci/')}>polityką prywatności</a>.</span>
           </label>
           <button class="btn btn--solid form__submit" type="submit">Wyślij pytanie</button>
-          <p class="form__rodo">
-            Administratorem danych z formularza jest {ustawienia.firma || ustawienia.imie_nazwisko}. Dane wykorzystuję tylko do odpowiedzi na wiadomość. Szczegóły i Twoje prawa: <a href={href('polityka-prywatnosci/')}>Polityka prywatności</a>.
-          </p>
           <p class="form__status" role="status" aria-live="polite"></p>
+          <p class="form__rodo">{formularz.ostrzezenie} Administratorem danych jest {ustawienia.firma || ustawienia.imie_nazwisko}.</p>
         </form>
-      </div>
-    </section>
-
-    <!-- KONTAKT -->
-    <section class="panel" id="kontakt" role="tabpanel" aria-labelledby="tab-kontakt" tabindex="-1">
-      <h2>Kontakt</h2>
-      <div class="contact">
-        <div class="contact__info">
-          <address>
-            <strong>{kontakt.nazwa_gabinetu}</strong><br />
-            {kontakt.adres}
-          </address>
-          {kontakt.forma_wizyt && <p class="contact__mode">{kontakt.forma_wizyt}</p>}
-          {kontakt.jak_trafic && <p class="contact__how">{kontakt.jak_trafic}</p>}
-          <p class="contact__lines">
-            <a href={telHref(ustawienia.telefon)}>{ustawienia.telefon}</a><br />
-            <a href={`mailto:${ustawienia.email}`}>{ustawienia.email}</a>
-          </p>
-          {(kontakt.godziny?.length > 0 || kontakt.uwaga_godziny) && <h3>Godziny przyjęć</h3>}
-          {kontakt.godziny?.length > 0 && (
-            <table class="hours">
-              <tbody>
-                {kontakt.godziny.map((g) => (
-                  <tr><th scope="row">{g.dni}</th><td>{g.godziny}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          {kontakt.uwaga_godziny && <p class="contact__note">{kontakt.uwaga_godziny}</p>}
-          {kontakt.dojazd && (
-            <>
-              <h3>Dojazd</h3>
-              <p>{kontakt.dojazd}</p>
-            </>
-          )}
-          <p class="contact__social">
-            {ustawienia.facebook_url && <a href={ustawienia.facebook_url} target="_blank" rel="noopener">Facebook</a>}
-            {ustawienia.instagram_url && <a href={ustawienia.instagram_url} target="_blank" rel="noopener">Instagram</a>}
-          </p>
-        </div>
-        <div class="contact__map">
-          {kontakt.pokaz_mape && (
-            <div class="embed embed--map" data-embed="map" data-src={mapEmbed}>
-              <div class="embed__gate">
-                <p>Mapa jest ukryta, bo nie wyrażono zgody na pliki cookies.</p>
-                <button type="button" class="btn btn--solid" data-embed-load>Pokaż mapę</button>
-              </div>
-            </div>
-          )}
-          <div class="contact__mapLinks">
-            <a class="btn btn--solid" href={directions} target="_blank" rel="noopener">Wyznacz trasę</a>
-            <a class="btn" href={mapLink} target="_blank" rel="noopener">Otwórz w Mapach Google</a>
-          </div>
-        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer__inner">
-      <div class="footer__company">
-        <p>© {year} {ustawienia.firma || ustawienia.imie_nazwisko}</p>
-        {(ustawienia.regon || ustawienia.nip) && (
-          <p class="footer__ids">
-            {ustawienia.nip && <span>NIP {ustawienia.nip}</span>}
-            {ustawienia.regon && <span>REGON {ustawienia.regon}</span>}
-          </p>
-        )}
-      </div>
-      <p class="footer__links">
-        <a href={href('polityka-prywatnosci/')}>Polityka prywatności</a>
-        <a href="#" data-open-consent>Ustawienia cookies</a>
-      </p>
-    </div>
-  </footer>
-
   <script>
-    import { initTabs } from '../scripts/tabs';
-    import { initEmbeds } from '../scripts/embeds';
     import { initForm } from '../scripts/form';
-    initTabs();
-    initEmbeds();
     initForm();
+
+    // Sygnały: na telefonie jedna grupa wieku naraz (przyciski), na komputerze wszystkie kolumny.
+    const box = document.querySelector<HTMLElement>('[data-signals]');
+    if (box) {
+      box.classList.add('is-enhanced');
+      const tabs = Array.from(box.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const groups = Array.from(box.querySelectorAll<HTMLElement>('.signals__group'));
+      tabs.forEach((t, i) =>
+        t.addEventListener('click', () => {
+          tabs.forEach((x, j) => x.setAttribute('aria-selected', String(i === j)));
+          groups.forEach((g, j) => g.classList.toggle('is-active', i === j));
+        }),
+      );
+    }
+
+    // Stare adresy z zakładkami (#pytanie, #oferta, #aktualnosci) prowadzą do nowych sekcji.
+    const old: Record<string, string> = { pytanie: 'kontakt', oferta: 'z-czym-pomagam' };
+    const h = location.hash.slice(1);
+    if (h === 'aktualnosci') location.replace('/aktualnosci/');
+    else if (old[h]) {
+      history.replaceState(null, '', `#${old[h]}`);
+      document.getElementById(old[h])?.scrollIntoView();
+    }
   </script>
 </Base>

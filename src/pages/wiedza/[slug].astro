@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import wiedza from '../../content/wiedza.json';
+import ustawienia from '../../content/ustawienia.json';
+import { href, md } from '../../lib/util';
+
+export function getStaticPaths() {
+  return wiedza.artykuly.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props as { a: any };
+const brand = ustawienia.nazwa_strony || ustawienia.imie_nazwisko;
+const inne = wiedza.artykuly.filter((x) => x.slug !== a.slug);
+---
+<Base title={`${a.tytul} | ${brand}`} description={a.opis} active="wiedza">
+  <main id="tresc" class="sub">
+    <div class="wrap wrap--text">
+      <nav class="crumbs" aria-label="Ścieżka">
+        <a href={href('')}>Strona główna</a> / <a href={href('wiedza/')}>Centrum wiedzy</a> / <span>{a.kategoria}</span>
+      </nav>
+      <p class="eyebrow">{a.kategoria}</p>
+      <h1>{a.tytul}</h1>
+      <p class="sub__lede">{a.opis}</p>
+      <div class="prose prose--long" set:html={md(a.tresc)} />
+      {a.pokaz_metody && (
+        <div class="accordion accordion--methods">
+          {wiedza.metody.map((m) => (
+            <details>
+              <summary>{m.nazwa}</summary>
+              <div class="prose prose--long" set:html={md(m.tresc)} />
+            </details>
+          ))}
+        </div>
+      )}
+    </div>
+  </main>
+  <CtaBand title="Masz pytanie o swoje dziecko?" text="Opisz, co Cię niepokoi. Podpowiem, od czego zacząć." />
+  <nav class="see-also wrap" aria-label="Inne artykuły">
+    <p class="eyebrow eyebrow--ink">Inne artykuły</p>
+    <ul>{inne.map((x) => <li><a href={href(`wiedza/${x.slug}/`)}>{x.tytul} <span aria-hidden="true">→</span></a></li>)}</ul>
+  </nav>
+</Base>

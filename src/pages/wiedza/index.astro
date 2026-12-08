@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import wiedza from '../../content/wiedza.json';
+import ustawienia from '../../content/ustawienia.json';
+import { href, md } from '../../lib/util';
+const brand = ustawienia.nazwa_strony || ustawienia.imie_nazwisko;
+---
+<Base title={`Centrum wiedzy | ${brand}`} description="Odpowiedzi na pytania rodziców o rozwój mowy, opóźniony rozwój mowy, autyzm i metody terapii." active="wiedza">
+  <main id="tresc" class="sub">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Ścieżka"><a href={href('')}>Strona główna</a> / <span>Centrum wiedzy</span></nav>
+      <p class="eyebrow">Centrum wiedzy</p>
+      <h1>Odpowiedzi na pytania, które słyszę najczęściej</h1>
+      {wiedza.wstep && <div class="prose sub__lede" set:html={md(wiedza.wstep)} />}
+      <ul class="cards cards--3">
+        {wiedza.artykuly.map((a) => (
+          <li class="card card--article">
+            <p class="card__kicker">{a.kategoria}</p>
+            <h2 class="card__title"><a class="card__cover" href={href(`wiedza/${a.slug}/`)}>{a.tytul}</a></h2>
+            <p class="card__text">{a.opis}</p>
+          </li>
+        ))}
+      </ul>
+      {wiedza.linki?.length > 0 && (
+        <div class="links-box">
+          <h2 class="h-small">Przydatne strony</h2>
+          <ul class="bullets">
+            {wiedza.linki.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.nazwa}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import ustawienia from '../content/ustawienia.json';
+import aktualnosci from '../content/aktualnosci.json';
+import { href, md } from '../lib/util';
+
+const brand = ustawienia.nazwa_strony || ustawienia.imie_nazwisko;
+const fbSrc = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(
+  ustawienia.facebook_url,
+)}&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`;
+const igPosts = (aktualnosci.instagram_posty ?? []).filter(Boolean) as string[];
+---
+<Base title={`Aktualności | ${brand}`}>
+  <main id="tresc" class="sub">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Ścieżka"><a href={href('')}>Strona główna</a> / <span>Aktualności</span></nav>
+      <h1>Aktualności</h1>
+      <div class="prose sub__lede" set:html={md(aktualnosci.wstep)} />
+      <div class="social">
+        {aktualnosci.pokaz_facebook && ustawienia.facebook_url && (
+          <div class="social__col">
+            <h2>Facebook</h2>
+            <div class="embed" data-embed="facebook" data-src={fbSrc}>
+              <div class="embed__gate">
+                <p>Posty z Facebooka są ukryte, bo nie wyrażono zgody na pliki cookies.</p>
+                <button type="button" class="btn btn--solid" data-embed-load>Pokaż posty z Facebooka</button>
+              </div>
+            </div>
+            <p class="social__more"><a href={ustawienia.facebook_url} target="_blank" rel="noopener">Zobacz wszystkie posty na Facebooku</a></p>
+          </div>
+        )}
+        {ustawienia.instagram_url && (
+          <div class="social__col">
+            <h2>Instagram</h2>
+            {aktualnosci.behold_feed_id ? (
+              <div class="embed" data-embed="behold" data-feed={aktualnosci.behold_feed_id}>
+                <div class="embed__gate">
+                  <p>Zdjęcia z Instagrama są ukryte, bo nie wyrażono zgody na pliki cookies.</p>
+                  <button type="button" class="btn btn--solid" data-embed-load>Pokaż Instagram</button>
+                </div>
+              </div>
+            ) : igPosts.length > 0 ? (
+              <div class="embed" data-embed="instagram" data-posts={JSON.stringify(igPosts)}>
+                <div class="embed__gate">
+                  <p>Posty z Instagrama są ukryte, bo nie wyrażono zgody na pliki cookies.</p>
+                  <button type="button" class="btn btn--solid" data-embed-load>Pokaż posty z Instagrama</button>
+                </div>
+              </div>
+            ) : null}
+            <p class="social__more"><a href={ustawienia.instagram_url} target="_blank" rel="noopener">Zobacz więcej na Instagramie</a></p>
+          </div>
+        )}
+      </div>
+    </div>
+  </main>
+  <script>
+    import { initEmbeds } from '../scripts/embeds';
+    initEmbeds();
+  </script>
+</Base>

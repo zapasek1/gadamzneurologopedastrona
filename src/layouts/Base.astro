@@ -7,12 +7,16 @@ import ustawienia from '../content/ustawienia.json';
 import cookies from '../content/cookies.json';
 import kontakt from '../content/kontakt.json';
 import { asset, href } from '../lib/util';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
   description?: string;
+  active?: string;
+  home?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, active, home = false } = Astro.props;
 const brand = ustawienia.nazwa_strony || ustawienia.imie_nazwisko;
 const pageTitle = title ?? `${brand} | ${ustawienia.tytul} ${ustawienia.imie_nazwisko}`;
 const desc = description ?? ustawienia.seo_opis;
@@ -72,9 +76,11 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#tresc">Przejdź do treści</a>
+    <Header active={active} home={home} />
     <slot />
+    <Footer />
 
     <section
       id="cookie-banner"

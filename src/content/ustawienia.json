@@ -3,57 +3,6 @@
   "nazwa_strony": "Gabinet gadaM",
   "imie_nazwisko": "mgr Magdalena Sałach-Zapaśnik",
   "tytul": "Neurologopeda",
-  "podtytul": "Dzieci i dorośli · terapia mowy i komunikacji",
-  "haslo": "Dyplomowany neurologopeda i terapeuta miofunkcjonalny z ponad 30 latami doświadczenia w pracy z dziećmi i dorosłymi. Wykładowca na kierunku logopedia kliniczna i szkolna na Uniwersytecie Kardynała Stefana Wyszyńskiego w Warszawie.\n\nPomagam dzieciom z opóźnionym rozwojem mowy, spektrum autyzmu oraz trudnościami w karmieniu i połykaniu. Współpracuję z ortodontami i innymi specjalistami, a rodzicom pokazuję, jak wspierać dziecko na co dzień.",
-  "fakty": [
-    {
-      "tekst": "30 lat doświadczenia"
-    },
-    {
-      "tekst": "Nauczyciel akademicki UKSW"
-    },
-    {
-      "tekst": "Terapeuta OPT (Oral Placement Therapy)"
-    },
-    {
-      "tekst": "Terapia miofunkcjonalna",
-      "strona": "terapia-miofunkcjonalna"
-    },
-    {
-      "tekst": "Elektrostymulacja",
-      "strona": "elektrostymulacja"
-    },
-    {
-      "tekst": "Alternatywne i wspomagające metody komunikacji (AAC)",
-      "strona": "aac"
-    },
-    {
-      "tekst": "Terapia opóźnionego rozwoju mowy (ORM)",
-      "strona": "opozniony-rozwoj-mowy"
-    },
-    {
-      "tekst": "Wspomaganie leczenia ortodontycznego",
-      "strona": "wspomaganie-leczenia-ortodontycznego"
-    },
-    {
-      "tekst": "Dorośli",
-      "strona": "terapia-miofunkcjonalna-dorosli"
-    }
-  ],
-  "filary": [
-    {
-      "tytul": "Specjalistyczna terapia",
-      "opis": "Oparta na wiedzy i doświadczeniu."
-    },
-    {
-      "tytul": "Indywidualne podejście",
-      "opis": "Dopasowane do potrzeb każdego pacjenta."
-    },
-    {
-      "tytul": "Wsparcie i zrozumienie",
-      "opis": "W bezpiecznej i życzliwej przestrzeni."
-    }
-  ],
   "telefon": "+48 604 630 498",
   "email": "salach.m@op.pl",
   "firma": "gadaM Magdalena Sałach-Zapaśnik",

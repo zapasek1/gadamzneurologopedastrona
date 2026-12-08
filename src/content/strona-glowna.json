@@ -1,0 +1,193 @@
+{
+  "hero": {
+    "etykieta": "Neurologopeda · Warszawa i online",
+    "naglowek": "Pomagam dzieciom, które mówią późno, mało albo wcale.",
+    "tekst": "Nazywam się Magdalena Sałach-Zapaśnik. Od ponad 30 lat diagnozuję i prowadzę terapię dzieci z opóźnionym rozwojem mowy, w spektrum autyzmu i z trudnościami w jedzeniu. Pracuję też z dorosłymi.",
+    "notka": "Odpowiadam zwykle w ciągu 1-2 dni roboczych. Wizyty wyłącznie po umówieniu.",
+    "zdjecie": "",
+    "podpis_zdjecia": ""
+  },
+  "fakty": [
+    {
+      "tytul": "30+ lat",
+      "opis": "praktyki z dziećmi i dorosłymi"
+    },
+    {
+      "tytul": "UKSW",
+      "opis": "wykładam logopedię kliniczną i szkolną przyszłym logopedom"
+    },
+    {
+      "tytul": "OPT · AAC",
+      "opis": "kwalifikacje: terapia pozycji oralnych, komunikacja wspomagająca, terapia miofunkcjonalna wg A. Kittel"
+    },
+    {
+      "tytul": "Zespół",
+      "opis": "współpracuję z ortodontami, fizjoterapeutami, osteopatami, laryngologami i psychologami"
+    }
+  ],
+  "pomagam": {
+    "etykieta": "Z czym pomagam",
+    "naglowek": "Z czym przychodzą do mnie rodzice",
+    "wstep": "Każda terapia zaczyna się od rozmowy i diagnozy. Poniżej najczęstsze sytuacje, opisane tak, jak opowiadają o nich rodzice.",
+    "karty": [
+      {
+        "cytat": "Ma dwa lata i mówi tylko kilka słów.",
+        "kategoria": "Opóźniony rozwój mowy",
+        "opis": "Sprawdzam, czy to tylko wolniejsze tempo, czy sygnał czegoś więcej. Potem układamy plan zabaw i ćwiczeń: w gabinecie i w domu.",
+        "link_tekst": "Terapia ORM",
+        "link": "terapie/opozniony-rozwoj-mowy/"
+      },
+      {
+        "cytat": "Usłyszeliśmy diagnozę: spektrum autyzmu. Co teraz?",
+        "kategoria": "Mowa i komunikacja w ASD",
+        "opis": "Oceniam umiejętności dziecka (PEP-R, VB-MAPP) i prowadzę terapię komunikacji metodami o udokumentowanej skuteczności. Uczę rodziców, jak rozmawiać z dzieckiem na co dzień.",
+        "link_tekst": "Terapie w autyzmie",
+        "link": "wiedza/autyzm-skuteczne-terapie/"
+      },
+      {
+        "cytat": "Nie mówi, ale ma dużo do powiedzenia.",
+        "kategoria": "Komunikacja wspomagająca (AAC)",
+        "opis": "Dobieram dziecku sposób porozumiewania się: symbole, gesty Makaton, PECS, książki PODD albo komunikator. Tak, żeby mogło powiedzieć, czego chce, w domu, przedszkolu i szkole.",
+        "link_tekst": "Terapia AAC",
+        "link": "terapie/aac/"
+      },
+      {
+        "cytat": "Oddycha buzią, źle połyka. Ortodonta skierował nas do logopedy.",
+        "kategoria": "Terapia miofunkcjonalna",
+        "opis": "Uczę prawidłowej pozycji języka, domykania warg i połykania. To przygotowuje do leczenia ortodontycznego i pomaga utrwalić jego efekty.",
+        "link_tekst": "Terapia miofunkcjonalna",
+        "link": "terapie/terapia-miofunkcjonalna/"
+      },
+      {
+        "cytat": "Nie chce gryźć, krztusi się, je tylko papki.",
+        "kategoria": "Karmienie i funkcje jamy ustnej",
+        "opis": "Oceniam ssanie, gryzienie, żucie i połykanie. Pracuję m.in. metodą OPT (TalkTools), a gdy są wskazania, także z elektrostymulacją mięśni twarzy.",
+        "link_tekst": "Elektrostymulacja",
+        "link": "terapie/elektrostymulacja/"
+      },
+      {
+        "cytat": "Po udarze tata mówi z trudem.",
+        "kategoria": "Terapia dorosłych",
+        "opis": "Pracuję z dorosłymi z zaburzeniami mowy po udarze i w chorobach neurologicznych. Prowadzę też terapię miofunkcjonalną dorosłych.",
+        "link_tekst": "Terapia dorosłych",
+        "link": "terapie/terapia-miofunkcjonalna-dorosli/"
+      }
+    ],
+    "dopisek": "Nie widzisz tu swojej sytuacji? [Opisz ją w wiadomości](#kontakt) i podpowiem, od czego zacząć."
+  },
+  "sygnaly": {
+    "etykieta": "Kiedy nie czekać",
+    "naglowek": "Sygnały, z którymi warto przyjść wcześniej",
+    "wstep": "Każde dziecko rozwija się we własnym tempie. Opóźnienie kolejnych etapów mowy nie powinno jednak przekraczać 6 miesięcy. Jeśli coś z poniższej listy brzmi znajomo, skonsultuj to.",
+    "grupy": [
+      {
+        "wiek": "Od urodzenia",
+        "krotko": "Od urodzenia",
+        "punkty": [
+          "wcześniactwo lub trudny poród",
+          "kłopoty ze ssaniem i karmieniem",
+          "słaba reakcja na dźwięki"
+        ]
+      },
+      {
+        "wiek": "4-8 miesięcy",
+        "krotko": "4-8 mies.",
+        "punkty": [
+          "po 4. miesiącu nie uśmiecha się, nie patrzy na twarze bliskich",
+          "po 5. miesiącu nie skupia wzroku na zabawkach",
+          "mało gaworzy, jest mało aktywne głosowo",
+          "po 8. miesiącu nie stuka zabawką o zabawkę"
+        ]
+      },
+      {
+        "wiek": "9-14 miesięcy",
+        "krotko": "9-14 mies.",
+        "punkty": [
+          "nie patrzy tam, gdzie pokazujesz",
+          "nie dzieli z Tobą uwagi w zabawie",
+          "nie interesuje się obrazkami i książeczkami"
+        ]
+      },
+      {
+        "wiek": "14-24 miesiące",
+        "krotko": "14-24 mies.",
+        "punkty": [
+          "nie wskazuje palcem tego, co go ciekawi",
+          "po 18. miesiącu nie bawi się „na niby”",
+          "w wieku 2 lat słabo się porozumiewa"
+        ]
+      },
+      {
+        "wiek": "W każdym wieku",
+        "krotko": "Każdy wiek",
+        "punkty": [
+          "oddycha przez usta, nieprawidłowo połyka",
+          "jest przed leczeniem ortodontycznym lub w trakcie",
+          "coś niepokoi Cię w jego rozwoju"
+        ]
+      }
+    ],
+    "podsumowanie": "Pojedynczy sygnał to jeszcze nie diagnoza. To powód, żeby się przyjrzeć: wcześnie podjęta terapia daje dziecku największą szansę.",
+    "link_tekst": "Pełna lista w Centrum wiedzy",
+    "link": "wiedza/kiedy-do-logopedy/"
+  },
+  "wizyta": {
+    "etykieta": "Pierwsza wizyta",
+    "naglowek": "Jak wygląda pierwsza wizyta",
+    "kroki": [
+      {
+        "tytul": "Rozmowa",
+        "opis": "Dzwonisz lub piszesz. Krótko opowiadasz, co Cię niepokoi, i ustalamy termin."
+      },
+      {
+        "tytul": "Diagnoza",
+        "opis": "Spotykamy się w gabinecie. Rozmawiamy, obserwuję dziecko w zabawie, sprawdzam mowę, rozumienie i funkcje jamy ustnej. Weź dokumentację medyczną, jeśli ją masz."
+      },
+      {
+        "tytul": "Plan",
+        "opis": "Omawiamy wyniki i razem ustalamy plan terapii, także to, jak ćwiczyć w domu."
+      }
+    ],
+    "gdzie": "ul. Encyklopedyczna 17, Warszawa, lub online",
+    "cena_diagnozy": "",
+    "cena_terapii": "",
+    "terminy": "tylko po umówieniu"
+  },
+  "opinie": {
+    "etykieta": "Opinie rodziców",
+    "naglowek": "Co mówią rodzice",
+    "lista": [],
+    "link_wszystkie": ""
+  },
+  "wiedza": {
+    "etykieta": "Centrum wiedzy",
+    "naglowek": "Odpowiedzi na pytania, które słyszę najczęściej"
+  },
+  "faq": {
+    "naglowek": "Częste pytania",
+    "lista": [
+      {
+        "pytanie": "Czy pracuje Pani online?",
+        "odpowiedz": "Tak. Prowadzę konsultacje, udzielam wskazówek i kontynuuję terapię zdalnie. Pierwszą diagnozę najlepiej zrobić w gabinecie."
+      },
+      {
+        "pytanie": "Co zabrać na pierwszą wizytę?",
+        "odpowiedz": "Dokumentację medyczną, jeśli ją masz: wypisy, wyniki badań, opinie innych specjalistów, zalecenia ortodonty lub laryngologa."
+      },
+      {
+        "pytanie": "Czy mogę przesłać dokumentację przez formularz?",
+        "odpowiedz": "Proszę tego nie robić. Omówimy ją na wizycie, tak jest bezpieczniej dla danych dziecka."
+      },
+      {
+        "pytanie": "Czy pracuje Pani z dorosłymi?",
+        "odpowiedz": "Tak: m.in. po udarze, w chorobach neurologicznych oraz w terapii miofunkcjonalnej dorosłych."
+      }
+    ]
+  },
+  "kontakt": {
+    "etykieta": "Kontakt",
+    "naglowek": "Napisz albo zadzwoń",
+    "wstep": "Masz pytanie o terapię albo wolne terminy? Nie wiesz, od czego zacząć? Napisz, odpowiadam zwykle w ciągu 1-2 dni roboczych.",
+    "wizyty": "wyłącznie po wcześniejszym umówieniu, w gabinecie i online"
+  }
+}
