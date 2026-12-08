@@ -346,7 +346,9 @@ collections:
         format: json
         fields:
           - { name: nazwa_gabinetu, label: Nazwa gabinetu, widget: string }
-          - { name: adres, label: Adres gabinetu, widget: string, hint: 'Na tej podstawie działa link „Wyznacz trasę”.' }
+          - { name: adres, label: Adres gabinetu, widget: string, hint: 'Na tej podstawie działa mapa i link „Wyznacz trasę”.' }
+          - { name: link_mapy_google, label: 'Link do wizytówki Google (opcjonalnie)', widget: string, required: false, hint: 'Mapy Google → Udostępnij → Kopiuj link. Puste = zwykłe wyszukiwanie adresu.' }
+          - { name: pokaz_mape, label: Pokazuj mapę w kontakcie, widget: boolean, default: true }
 
       # ── Pasek cookies ────────────────────────────────
       - name: cookies

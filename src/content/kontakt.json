@@ -1,4 +1,6 @@
 {
   "nazwa_gabinetu": "Gabinet neurologopedyczny Gadam",
-  "adres": "ul. Encyklopedyczna 17, 01-990 Warszawa"
+  "adres": "ul. Encyklopedyczna 17, 01-990 Warszawa",
+  "link_mapy_google": "",
+  "pokaz_mape": true
 }

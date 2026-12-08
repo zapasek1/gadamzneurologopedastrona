@@ -329,6 +329,10 @@ h3 { font-family: var(--display); font-weight: 600; font-size: 1.1rem; }
 .contact__list dt { color: #c9d3d6; }
 .contact__list dd { margin: 0; }
 .contact__list a { font-weight: 600; }
+.contact__links { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.embed--map { margin-top: 2rem; border: 0; }
+.embed--map .embed__gate { min-height: 14rem; }
+.embed--map.is-loaded .embed__content { padding: 0; }
 
 /* Formularz */
 .form { background: var(--surface); color: var(--ink); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 1.75rem); display: grid; gap: 1rem; }

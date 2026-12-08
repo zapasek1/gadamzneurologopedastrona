@@ -13,6 +13,8 @@ import { asset, href, md, telHref } from '../lib/util';
 const phoneShort = ustawienia.telefon.replace(/^\+48\s*/, '');
 const mapQuery = encodeURIComponent(kontakt.adres);
 const directions = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
+const mapLink = kontakt.link_mapy_google || `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+const mapEmbed = `https://maps.google.com/maps?q=${mapQuery}&z=16&output=embed`;
 const link = (l: string) => (/^(https?:|#|\/)/.test(l) ? l : href(l));
 // Markdown w jednej linii (bez <p>), np. link w dopisku.
 const inline = (t: string) => md(t).replace(/^<p>|<\/p>\s*$/g, '');
@@ -232,9 +234,24 @@ const heroPhoto = g.hero.zdjecie;
           <dl class="contact__list">
             <div><dt>Telefon</dt><dd><a href={telHref(ustawienia.telefon)}>{ustawienia.telefon}</a></dd></div>
             <div><dt>E-mail</dt><dd><a href={`mailto:${ustawienia.email}`}>{ustawienia.email}</a></dd></div>
-            <div><dt>Gabinet</dt><dd>{kontakt.adres}<br /><a href={directions} target="_blank" rel="noopener">Wyznacz trasę <span aria-hidden="true">→</span></a></dd></div>
+            <div><dt>Gabinet</dt><dd>{kontakt.adres}<br /><span class="contact__links"><a href={directions} target="_blank" rel="noopener">Wyznacz trasę <span aria-hidden="true">→</span></a><a href={mapLink} target="_blank" rel="noopener">Mapy Google <span aria-hidden="true">→</span></a></span></dd></div>
             <div><dt>Wizyty</dt><dd>{g.kontakt.wizyty}</dd></div>
+            {(ustawienia.facebook_url || ustawienia.instagram_url) && (
+              <div><dt>Śledź</dt><dd class="contact__links">
+                {ustawienia.facebook_url && <a href={ustawienia.facebook_url} target="_blank" rel="noopener">Facebook</a>}
+                {ustawienia.instagram_url && <a href={ustawienia.instagram_url} target="_blank" rel="noopener">Instagram</a>}
+                <a href={href('aktualnosci/')}>Aktualności <span aria-hidden="true">→</span></a>
+              </dd></div>
+            )}
           </dl>
+          {kontakt.pokaz_mape && (
+            <div class="embed embed--map" data-embed="map" data-src={mapEmbed}>
+              <div class="embed__gate">
+                <p>Mapa Google jest ukryta, bo nie wyrażono zgody na pliki cookies.</p>
+                <button type="button" class="btn btn--solid" data-embed-load>Pokaż mapę</button>
+              </div>
+            </div>
+          )}
         </div>
         <form
           class="form"
@@ -290,6 +307,8 @@ const heroPhoto = g.hero.zdjecie;
   <script>
     import { initForm } from '../scripts/form';
     initForm();
+    import { initEmbeds } from '../scripts/embeds';
+    initEmbeds();
 
     // Sygnały: na telefonie jedna grupa wieku naraz (przyciski), na komputerze wszystkie kolumny.
     const box = document.querySelector<HTMLElement>('[data-signals]');
